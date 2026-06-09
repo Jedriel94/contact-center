@@ -39,6 +39,7 @@ export default function PanelChat({
   onAsignarme,
   onLiberar,
   onArchivar,
+  onDesarchivar,
   onEnviar,
 }) {
   if (!conversacion) return <SinSeleccion />
@@ -54,7 +55,14 @@ export default function PanelChat({
         onAsignarme={onAsignarme}
         onLiberar={onLiberar}
         onArchivar={onArchivar}
+        onDesarchivar={onDesarchivar}
       />
+      {conversacion.archivada && (
+        <div className="flex items-center gap-2 border-b border-amber-200 bg-amber-50 px-5 py-2 text-xs text-amber-700">
+          <span className="font-semibold">Conversación archivada.</span>
+          Está oculta de la bandeja, pero el historial se conserva intacto.
+        </div>
+      )}
       <HiloMensajes mensajes={mensajes} colorEmpresa={empresa?.color} />
       <BarraEscritura
         respuestasRapidas={respuestasRapidas}

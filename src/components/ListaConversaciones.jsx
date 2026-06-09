@@ -1,7 +1,6 @@
 import Avatar from './Avatar'
-import { ESTADOS } from '../lib/ui'
+import { ESTADOS, formatearFechaCorta } from '../lib/ui'
 
-// Icono de candado/nota (notas internas)
 function IconoNota({ className = '' }) {
   return (
     <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="2">
@@ -11,10 +10,44 @@ function IconoNota({ className = '' }) {
   )
 }
 
+function IconoRespuesta({ className = '' }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="2">
+      <path d="M9 14 4 9l5-5" />
+      <path d="M4 9h10a6 6 0 0 1 6 6v2" />
+    </svg>
+  )
+}
+
+// Construye el adelanto del último mensaje para la lista.
+function VistaPrevia({ vistaPrevia }) {
+  if (!vistaPrevia) {
+    return <span className="italic text-slate-400">Sin mensajes</span>
+  }
+  if (vistaPrevia.tipo === 'nota') {
+    return (
+      <span className="flex items-center gap-1 text-amber-600">
+        <IconoNota className="h-3 w-3 shrink-0" />
+        <span className="truncate">Nota: {vistaPrevia.texto}</span>
+      </span>
+    )
+  }
+  if (vistaPrevia.tipo === 'saliente') {
+    return (
+      <span className="flex items-center gap-1 text-slate-500">
+        <IconoRespuesta className="h-3 w-3 shrink-0 text-slate-400" />
+        <span className="truncate">{vistaPrevia.texto}</span>
+      </span>
+    )
+  }
+  return <span className="truncate">{vistaPrevia.texto}</span>
+}
+
 export default function ListaConversaciones({
   conversaciones,
   empresaPorId,
   usuarioPorId,
+  usuarioActual,
   activaId,
   onSeleccionar,
 }) {
@@ -32,17 +65,18 @@ export default function ListaConversaciones({
         const empresa = empresaPorId[c.empresaId]
         const estado = ESTADOS[c.estado]
         const agente = c.asignadoA ? usuarioPorId[c.asignadoA] : null
+        const esMia = agente && usuarioActual && agente.id === usuarioActual.id
         const activa = c.id === activaId
         return (
           <li key={c.id}>
             <button
               onClick={() => onSeleccionar(c.id)}
               className={
-                'relative flex w-full items-center gap-3 px-4 py-3 text-left transition ' +
-                (activa ? 'bg-marca-50' : 'hover:bg-slate-50')
+                'relative flex w-full items-start gap-3 px-4 py-3 text-left transition ' +
+                (activa ? 'bg-marca-50' : 'hover:bg-slate-50') +
+                (c.archivada ? ' opacity-70' : '')
               }
             >
-              {/* Barra de color de la empresa en el borde izquierdo */}
               <span
                 className="absolute inset-y-0 left-0 w-1"
                 style={{ background: activa ? empresa?.color : 'transparent' }}
@@ -51,39 +85,57 @@ export default function ListaConversaciones({
               <Avatar iniciales={c.iniciales} color={empresa?.color} />
 
               <div className="min-w-0 flex-1">
+                {/* Línea 1: nombre + hora */}
                 <div className="flex items-center gap-2">
-                  <span className="truncate font-semibold text-slate-800">
+                  <span className="min-w-0 flex-1 truncate font-semibold text-slate-800">
                     {c.clienteNombre}
                   </span>
-                  {c.tieneNotas && (
-                    <IconoNota className="h-3.5 w-3.5 shrink-0 text-amber-500" />
-                  )}
+                  <span className="shrink-0 text-[11px] text-slate-400">
+                    {formatearFechaCorta(c.vistaPrevia?.fecha)}
+                  </span>
                 </div>
+
+                {/* Línea 2: empresa + estado */}
                 <div className="mt-0.5 flex items-center gap-1.5 text-xs text-slate-500">
                   <span
                     className="h-2 w-2 shrink-0 rounded-full"
                     style={{ background: empresa?.color }}
                   />
-                  <span className="truncate">{empresa?.nombre}</span>
-                </div>
-              </div>
-
-              <div className="flex shrink-0 flex-col items-end gap-1.5">
-                {/* Punto de estado */}
-                <span
-                  className="h-2.5 w-2.5 rounded-full"
-                  style={{ background: estado.color }}
-                  title={estado.etiqueta}
-                />
-                {/* Iniciales de quien atiende (si hay) */}
-                {agente && (
+                  <span className="min-w-0 flex-1 truncate">{empresa?.nombre}</span>
+                  {c.archivada && (
+                    <span className="shrink-0 rounded bg-slate-200 px-1.5 py-0.5 text-[9px] font-semibold uppercase text-slate-500">
+                      Archivada
+                    </span>
+                  )}
                   <span
-                    className="flex h-5 w-5 items-center justify-center rounded-full bg-slate-200 text-[9px] font-bold text-slate-600"
-                    title={'Atiende ' + agente.nombre}
-                  >
-                    {agente.iniciales}
+                    className="h-2.5 w-2.5 shrink-0 rounded-full"
+                    style={{ background: estado.color }}
+                    title={estado.etiqueta}
+                  />
+                </div>
+
+                {/* Línea 3: vista previa + indicadores */}
+                <div className="mt-1 flex items-center gap-2 text-xs text-slate-500">
+                  <span className="min-w-0 flex-1 truncate">
+                    <VistaPrevia vistaPrevia={c.vistaPrevia} />
                   </span>
-                )}
+                  {c.tieneNotas && (
+                    <IconoNota className="h-3.5 w-3.5 shrink-0 text-amber-500" />
+                  )}
+                  {agente && (
+                    <span
+                      className={
+                        'flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[9px] font-bold ' +
+                        (esMia
+                          ? 'bg-marca-600 text-white ring-2 ring-marca-200'
+                          : 'bg-slate-200 text-slate-600')
+                      }
+                      title={esMia ? 'Te toca a ti' : 'Atiende ' + agente.nombre}
+                    >
+                      {agente.iniciales}
+                    </span>
+                  )}
+                </div>
               </div>
             </button>
           </li>

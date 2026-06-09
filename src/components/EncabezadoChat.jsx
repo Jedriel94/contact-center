@@ -26,6 +26,7 @@ export default function EncabezadoChat({
   onAsignarme,
   onLiberar,
   onArchivar,
+  onDesarchivar,
 }) {
   const meAtiende = agente && usuarioActual && agente.id === usuarioActual.id
 
@@ -103,14 +104,25 @@ export default function EncabezadoChat({
         </button>
       )}
 
-      {/* Archivar (solo oculta, nunca borra) */}
-      <button
-        onClick={() => onArchivar(conversacion.id)}
-        className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
-        title="Archivar (solo se oculta, no se borra)"
-      >
-        <IconoArchivar className="h-4 w-4" />
-      </button>
+      {/* Archivar / Desarchivar (solo oculta o muestra, nunca borra) */}
+      {conversacion.archivada ? (
+        <button
+          onClick={() => onDesarchivar(conversacion.id)}
+          className="flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50"
+          title="Volver a mostrar en la bandeja"
+        >
+          <IconoArchivar className="h-4 w-4" />
+          Desarchivar
+        </button>
+      ) : (
+        <button
+          onClick={() => onArchivar(conversacion.id)}
+          className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
+          title="Archivar (solo se oculta, no se borra)"
+        >
+          <IconoArchivar className="h-4 w-4" />
+        </button>
+      )}
     </div>
   )
 }

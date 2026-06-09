@@ -9,24 +9,28 @@ export default function FiltrosEmpresa({
   onCambiar,
 }) {
   return (
-    <div className="flex items-center gap-2 overflow-x-auto scroll-fino px-4 py-3">
-      <Chip
-        activo={empresaFiltro === 'todos'}
-        nombre="Todos"
-        color="#0f172a"
-        conteo={conteoPorEmpresa.todos || 0}
-        onClick={() => onCambiar('todos')}
-      />
-      {empresas.map((e) => (
+    <div className="relative">
+      <div className="flex items-center gap-2 overflow-x-auto scroll-fino px-4 py-3">
         <Chip
-          key={e.id}
-          activo={empresaFiltro === e.id}
-          nombre={e.nombre}
-          color={e.color}
-          conteo={conteoPorEmpresa[e.id] || 0}
-          onClick={() => onCambiar(e.id)}
+          activo={empresaFiltro === 'todos'}
+          nombre="Todos"
+          color="#0f172a"
+          conteo={conteoPorEmpresa.todos || 0}
+          onClick={() => onCambiar('todos')}
         />
-      ))}
+        {empresas.map((e) => (
+          <Chip
+            key={e.id}
+            activo={empresaFiltro === e.id}
+            nombre={e.nombre}
+            color={e.color}
+            conteo={conteoPorEmpresa[e.id] || 0}
+            onClick={() => onCambiar(e.id)}
+          />
+        ))}
+      </div>
+      {/* Degradado a la derecha: pista de que se puede deslizar para ver más */}
+      <div className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-white to-transparent" />
     </div>
   )
 }
